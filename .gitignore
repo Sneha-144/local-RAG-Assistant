@@ -1,0 +1,14 @@
+#Virtual Environment
+venv/
+.venv/
+env/
+
+#Local vector Database(my textbook)
+db/
+
+#Python Cache
+__pycache__/
+*.py[cod]
+
+#OS files
+.DS_Store
