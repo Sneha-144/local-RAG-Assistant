@@ -1,0 +1,20 @@
+[
+  {
+    "question": "What is the purpose of line 7 in the Pandas cheat sheet?",
+    "ground_truth_context": "Filter rows with keywords df[df['question'].str.contains('wifi|bluetooth|compatible', case=False, na=False)]",
+    "reference_answer": "Line 7 demonstrates how to filter rows in a DataFrame based on specific keywords in the 'question' column. This allows for targeted data exploration and analysis.",
+    "source_file": "Pandas_CheatSheet_PQA.pdf (Page 1)"
+  },
+  {
+    "question": "What is the primary source for searching on-campus jobs, GTA positions, and RA positions?",
+    "ground_truth_context": "Handshake is Mason's source for jobs, internships, employment advice, and career fair details. Many departments list their GTA and RA positions here.",
+    "reference_answer": "According to the text, Handshake is the primary source for searching on-campus jobs, GTA positions, and RA positions.",
+    "source_file": "New Student Handbook_ Fall 2025_Updated 7-1-2025.pdf (Page 21)"
+  },
+  {
+    "question": "What is the purpose of making a copy of the original dataset in step 1 of the cleaning process?",
+    "ground_truth_context": "Pandas Cheat Sheet: Cleaning Amazon PQA Datasets (+ Function) 1. Copy dataset to avoid modifying original",
+    "reference_answer": "To prevent accidental modification of the original dataset, ensuring data integrity and allowing for safe experimentation with different cleaning approaches.",
+    "source_file": "PQA_Cleanup_CheatSheet_WithFunction.pdf (Page 1)"
+  }
+]

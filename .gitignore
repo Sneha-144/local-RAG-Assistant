@@ -1,14 +1,25 @@
-#Virtual Environment
+# Virtual environments
 venv/
 .venv/
 env/
+.env
 
-#Local vector Database(my textbook)
-db/
+# Local vector database (rebuilt by src/ingest.py)
+vector_store/
+db
 
-#Python Cache
+# Source documents: course PDFs and textbooks are not redistributed
+data/**
+!data/source_docs/
+!data/source_docs/.gitkeep
+Multi_PDF_Study_Buddy/
+
+# Personal notes, logs and schedules
+docs_and_logs/
+
+# Python cache
 __pycache__/
 *.py[cod]
 
-#OS files
+# OS files
 .DS_Store
