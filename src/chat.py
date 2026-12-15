@@ -26,7 +26,7 @@ def get_qa_chain():
     if not os.path.exists(VECTOR_STORE_DIR):
             print(f"❌ Error: Vector store '{VECTOR_STORE_DIR}' does not exist.")
             print("Please run 'python src/ingest.py' first to index your documents.")
-            return
+            return None
     
     vector_db = Chroma(
             persist_directory=VECTOR_STORE_DIR,
@@ -36,10 +36,15 @@ def get_qa_chain():
     #retriever = vector_db.as_retriever(search_type = "similarity_score_threshold", search_kwargs = {"score_threshold": 0.50})
 
     # 1. Grab all the rasw text from the database
-    all_docs = vector_db.get()
+    all_docs = vector_db.get(include=["documents", "metadatas"])
+
+    if not all_docs["documents"]:
+        print("❌ Error: Vector store is empty.")
+        print("Please run 'python src/ingest.py' first to index your documents.")
+        return None
 
     #2. Build the keyword searcher (BM25)
-    bm25_retriever = BM25Retriever.from_texts(all_docs["documents"])
+    bm25_retriever = BM25Retriever.from_texts(all_docs["documents"], metadatas=all_docs["metadatas"])
     bm25_retriever.k = 3
 
     # 3. Combine them - 50% menaing, 50% exact words
