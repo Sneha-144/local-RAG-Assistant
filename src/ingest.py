@@ -1,6 +1,7 @@
 import os
 import sys
 from dotenv import load_dotenv
+import hashlib
 
 # Ensure src directory is in path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -22,6 +23,12 @@ from langchain_community.vectorstores import Chroma
 from langchain_ollama import OllamaEmbeddings
 
 load_dotenv()
+
+def chunk_id(chunk):
+    source = os.path.basename(chunk.metadata.get("source", ""))
+    page = chunk.metadata.get("page", "")
+    key = f"{source}|{page}|{chunk.page_content}"
+    return hashlib.sha256(key.encode("utf-8")).hexdigest()
 
 if not os.path.exists(SOURCE_DOCS_DIR):
     print(f"❌ Error: Directory '{SOURCE_DOCS_DIR}' not found.")
@@ -51,12 +58,25 @@ else:
         embedding_function=embeddings
     )
 
+    # Skip chunks already in the store (content-based IDs)
+    existing_ids = set(vector_db.get(include=[])["ids"])
+    new_chunks, new_ids = [], []
+    for chunk in chunks:
+        cid = chunk_id(chunk)
+        if cid in existing_ids:
+            continue
+        existing_ids.add(cid)
+        new_chunks.append(chunk)
+        new_ids.append(cid)
+    print(f"🔁 {len(chunks) - len(new_chunks)} already stored, {len(new_chunks)} new chunks to add.")
+
     # 5. Ingest chunks in stable batches
     print("⏳ Embedding and indexing chunks into ChromaDB...")
     batch_size = 100
-    for i in range(0, len(chunks), batch_size):
-        batch = chunks[i:i + batch_size]
-        vector_db.add_documents(batch)
-        print(f"  📦 Ingested chunks {i} to {min(i + batch_size, len(chunks))}/{len(chunks)}")
+    for i in range(0, len(new_chunks), batch_size):
+        batch = new_chunks[i:i + batch_size]
+        batch_ids = new_ids[i:i + batch_size]
+        vector_db.add_documents(batch, ids = batch_ids)
+        print(f"  📦 Ingested chunks {i} to {min(i + batch_size, len(new_chunks))}/{len(new_chunks)}")
 
     print(f"\n🎉 Success! Your Multi-PDF Study Buddy database is indexed and saved in '{VECTOR_STORE_DIR}'.")
